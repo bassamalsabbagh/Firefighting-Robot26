@@ -37,6 +37,14 @@ Color lastColor = COLOR_NONE;
 unsigned long lastColorCheck = 0;
 const unsigned long COLOR_INTERVAL = 150;
 
+// fixes 4.12.2026: marker state so the robot stops ONCE per color marker and then
+// drives past it (before, it stopped/started over and over while on the marker)
+enum MarkerState { MARKER_NONE, MARKER_PAUSE, MARKER_PASS };
+MarkerState markerState = MARKER_NONE;
+unsigned long markerTimer = 0;
+const unsigned long MARKER_PAUSE_MS = 500;  // how long to stop on the marker
+const unsigned long MARKER_PASS_MS  = 300;  // how long to drive forward to clear it (tune if needed)
+
 bool triangleLast = false;
 
 // ================= MOTOR FUNCTIONS =================
@@ -82,6 +90,28 @@ Color detectColor() {
 void lineFollow() {
   unsigned long now = millis();
 
+  // fixes 4.12.2026: pause on the marker without delay(), so the controller
+  // (Triangle to switch to MANUAL) still responds while the robot is stopped
+  if (markerState == MARKER_PAUSE) {
+    stopMotors();
+    if (now - markerTimer >= MARKER_PAUSE_MS) {
+      markerState = MARKER_PASS;
+      markerTimer = now;
+    }
+    return;
+  }
+
+  // fixes 4.12.2026: drive forward off the marker, ignoring the color sensor
+  if (markerState == MARKER_PASS) {
+    forward();
+    if (now - markerTimer >= MARKER_PASS_MS) {
+      markerState = MARKER_NONE;
+      lastColor = COLOR_OTHER;
+      lastColorCheck = now;
+    }
+    return;
+  }
+
   if (now - lastColorCheck >= COLOR_INTERVAL) {
     lastColor = detectColor();
     lastColorCheck = now;
@@ -89,7 +119,9 @@ void lineFollow() {
 
   if (lastColor == COLOR_RED || lastColor == COLOR_GREEN) {
     stopMotors();
-    delay(500);
+    // fixes 4.12.2026: start the one-time pause instead of delay(500)
+    markerState = MARKER_PAUSE;
+    markerTimer = now;
     lastColor = COLOR_OTHER;
     return;
   }
@@ -145,6 +177,7 @@ void loop() {
   bool triangleNow = PS4.Triangle();
   if (triangleNow && !triangleLast) {
     robotMode = (robotMode == MANUAL) ? AUTO : MANUAL;
+    markerState = MARKER_NONE;  // fixes 4.12.2026: forget any marker pause when switching mode
     stopMotors();
   }
   triangleLast = triangleNow;

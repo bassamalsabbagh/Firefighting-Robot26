@@ -13,7 +13,7 @@ Built with PlatformIO (Arduino framework, `esp32dev` board).
 | D-pad Left / Right | Turn left / right in place (manual) |
 | Square (hold) | Fan on (manual) |
 
-In **AUTO** mode the fan stays on and the robot follows the line using two IR sensors. When the TCS34725 color sensor sees red or green, the robot stops briefly.
+In **AUTO** mode the fan stays on and the robot follows the line using two IR sensors. When the TCS34725 color sensor sees red or green, the robot stops for 0.5 s, then drives forward to get past the marker and keeps following the line.
 
 If the controller disconnects, all motors and the fan stop.
 
@@ -41,6 +41,5 @@ If the controller disconnects, all motors and the fan stop.
 Installed automatically by PlatformIO (see `platformio.ini`):
 
 - [PS4-esp32](https://github.com/aed3/PS4-esp32)
-- ESP32Servo
 - Adafruit TCS34725
 - Adafruit BusIO
