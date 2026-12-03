@@ -1,0 +1,14 @@
+#include <Arduino.h>
+#include <esp_bt_main.h>
+#include <esp_bt_device.h>
+
+void setup() {
+  Serial.begin(115200);
+  btStart(); 
+  uint8_t bt_mac[6];
+  esp_read_mac(bt_mac, ESP_MAC_BT);
+  Serial.printf("USE THIS ADDRESS IN THE NEXT STEP: %02X:%02X:%02X:%02X:%02X:%02X\n", 
+                bt_mac[0], bt_mac[1], bt_mac[2], bt_mac[3], bt_mac[4], bt_mac[5]);
+}
+
+void loop() {}
