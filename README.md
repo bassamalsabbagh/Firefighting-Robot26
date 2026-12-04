@@ -1,5 +1,7 @@
 # Firefighting Robot 26
 
+**I wrote the ESP32 firmware in this repo (not the PCB). 4th of 17 teams, IEEE HTU RAS (Apr 2026).**
+
 ESP32 firefighting robot controlled with a PS4 controller over Bluetooth. It has a manual drive mode and an automatic line-following mode that stops at red/green color markers.
 
 Built with PlatformIO (Arduino framework, `esp32dev` board).
