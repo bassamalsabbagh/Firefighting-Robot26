@@ -9,13 +9,24 @@ Adafruit_TCS34725 tcs = Adafruit_TCS34725(
   TCS34725_GAIN_4X
 );
 
+bool sensorFound = false;
+
 }  // namespace
 
-bool colorSensorBegin() { return tcs.begin(); }
+bool colorSensorBegin() {
+  sensorFound = tcs.begin();
+  return sensorFound;
+}
 
 Color detectColor() {
-  uint16_t r, g, b, c;
-  tcs.getRawData(&r, &g, &b, &c);
+  if (!sensorFound) return COLOR_NONE;
+
+  // The sensor measures continuously, so read its latest result straight from
+  // the registers. tcs.getRawData() also waits one integration time (~50 ms)
+  // after reading, which froze the line follower on every color check.
+  uint16_t c = tcs.read16(TCS34725_CDATAL);
+  uint16_t r = tcs.read16(TCS34725_RDATAL);
+  uint16_t g = tcs.read16(TCS34725_GDATAL);
 
   if (c < 10) return COLOR_NONE;
 
