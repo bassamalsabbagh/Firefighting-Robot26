@@ -35,9 +35,13 @@ void setup() {
 // ================= LOOP =================
 void loop() {
 
+  // Controller lost: stop everything and come back in MANUAL, so a reconnect
+  // never starts the robot driving on its own.
   if (!PS4.isConnected()) {
     stopMotors();
     fanOff();
+    robotMode = MANUAL;
+    lineFollowerReset();
     return;
   }
 
